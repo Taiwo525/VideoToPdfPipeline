@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="VideoToPdfPipeline.Application/VideoToPdfPipeline.Application.csproj" />
+  <Project Path="VideoToPdfPipeline.Domain/VideoToPdfPipeline.Domain.csproj" />
+  <Project Path="VideoToPdfPipeline.Infrastructure/VideoToPdfPipeline.Infrastructure.csproj" />
+  <Project Path="VideoToPdfPipeline/VideoToPdfPipeline.csproj" />
+</Solution>

@@ -1,0 +1,205 @@
+### Variables
+@VideoToPdfPipeline_HostAddress = http://localhost:5030
+@jobId = d7f3c2a1-1234-4567-89ab-cdef01234567
+
+### ============================================
+### TRANSCRIPTION ENDPOINTS
+### ============================================
+
+### 1. Create Transcription from YouTube URL
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/youtube
+Content-Type: application/json
+
+{
+  "videoUrl": "https://youtu.be/UPHyIAxpx74?si=cbKCtu_6IQmmlN5E",
+  "options": {
+    "preferredLanguage": "en",
+    "includeTimestamps": true,
+    "modelSize": 0
+  }
+}
+
+###
+
+### 2. Create Transcription (Legacy - Redirects to YouTube)
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription
+Content-Type: application/json
+
+{
+  "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "options": {
+    "preferredLanguage": "en",
+    "includeTimestamps": true,
+    "modelSize": "Base"
+  }
+}
+
+###
+
+### 3. Upload Video File
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/upload/video
+Content-Type: multipart/form-data; boundary=----FormBoundary
+
+------FormBoundary
+Content-Disposition: form-data; name="file"; filename="sample.mp4"
+Content-Type: video/mp4
+
+< ./sample.mp4
+------FormBoundary
+Content-Disposition: form-data; name="preferredLanguage"
+
+en
+------FormBoundary
+Content-Disposition: form-data; name="includeTimestamps"
+
+true
+------FormBoundary
+Content-Disposition: form-data; name="modelSize"
+
+Base
+------FormBoundary--
+
+###
+
+### 4. Upload Audio File
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/upload/audio
+Content-Type: multipart/form-data; boundary=----FormBoundary
+
+------FormBoundary
+Content-Disposition: form-data; name="file"; filename="sample.mp3"
+Content-Type: audio/mpeg
+
+< ./sample.mp3
+------FormBoundary
+Content-Disposition: form-data; name="preferredLanguage"
+
+en
+------FormBoundary
+Content-Disposition: form-data; name="includeTimestamps"
+
+true
+------FormBoundary
+Content-Disposition: form-data; name="modelSize"
+
+Base
+------FormBoundary--
+
+###
+
+### 5. Get Transcription Job Status
+GET {{VideoToPdfPipeline_HostAddress}}/api/transcription/{{jobId}}
+Accept: application/json
+
+{
+  "jobId" : "b2813d0b-dbcf-4a8c-93f3-9fcf41c0a3dc"
+}
+
+###
+
+### 6. Download PDF Result
+GET {{VideoToPdfPipeline_HostAddress}}/api/transcription/{{jobId}}/download
+Accept: application/pdf
+
+###
+
+### 7. Cancel Transcription Job
+DELETE {{VideoToPdfPipeline_HostAddress}}/api/transcription/{{jobId}}
+Accept: application/json
+
+###
+
+### ============================================
+### TEST SCENARIOS
+### ============================================
+
+### Scenario 1: Invalid YouTube URL
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/youtube
+Content-Type: application/json
+
+{
+  "videoUrl": "not-a-valid-url",
+  "options": {
+    "preferredLanguage": "en",
+    "includeTimestamps": true,
+    "modelSize": "Base"
+  }
+}
+
+###
+
+### Scenario 2: Missing Required Field (VideoUrl)
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/youtube
+Content-Type: application/json
+
+{
+  "options": {
+    "preferredLanguage": "en",
+    "includeTimestamps": true,
+    "modelSize": "Base"
+  }
+}
+
+###
+
+### Scenario 3: Auto-detect Language
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/youtube
+Content-Type: application/json
+
+{
+  "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "options": {
+    "preferredLanguage": null,
+    "includeTimestamps": true,
+    "modelSize": "Base"
+  }
+}
+
+###
+
+### Scenario 4: Different Model Sizes
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/youtube
+Content-Type: application/json
+
+{
+  "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "options": {
+    "preferredLanguage": "en",
+    "includeTimestamps": true,
+    "modelSize": "Small"
+  }
+}
+
+###
+
+### Scenario 5: Without Timestamps
+POST {{VideoToPdfPipeline_HostAddress}}/api/transcription/youtube
+Content-Type: application/json
+
+{
+  "videoUrl": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+  "options": {
+    "preferredLanguage": "en",
+    "includeTimestamps": false,
+    "modelSize": "Base"
+  }
+}
+
+###
+
+### Scenario 6: Get Non-existent Job
+GET {{VideoToPdfPipeline_HostAddress}}/api/transcription/00000000-0000-0000-0000-000000000000
+Accept: application/json
+
+###
+
+### Scenario 7: Download PDF for Incomplete Job
+GET {{VideoToPdfPipeline_HostAddress}}/api/transcription/{{jobId}}/download
+Accept: application/pdf
+
+###
+
+### Scenario 8: Cancel Already Completed Job
+DELETE {{VideoToPdfPipeline_HostAddress}}/api/transcription/{{jobId}}
+Accept: application/json
+
+###
